@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0b09">
+<title>림버스 전투 보조 · 합 승률 오버레이</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e0a'/%3E%3Cpolygon points='32,7 38,26 57,32 38,38 32,57 26,38 7,32 26,26' fill='%23ffd77a'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23120e0a'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0d0b09;--panel:#17120f;--line:#352a20;--gold:#ffd77a;--txt:#f2e8d8;--dim:#a3947f;--me:#5bb8ff;--en:#ff7a6b;--good:#6ee7a0;--mid:#ffd166;--bad:#ff6b6b;--r:13px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font:13px/1.45 "Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+input,select{font:inherit;color:var(--txt);background:#0c0a08;border:1px solid #3a2e22;border-radius:8px;padding:6px 7px;font-size:12.5px;min-width:0;width:100%}
+input:focus,select:focus{outline:none;border-color:var(--gold)}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--gold);height:20px}
+select option{background:#15110d;color:var(--txt)}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--gold)}
+details[open]>summary::before{content:"▾ "}
+
+/* ---------- shell ---------- */
+#app{max-width:980px;margin:0 auto;padding:10px;display:flex;flex-direction:column;gap:8px;container-type:inline-size}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand .mark{width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:9px;background:radial-gradient(circle at 35% 30%,#3a2b17,#15100c);border:1px solid #5c4527;color:var(--gold);font-size:16px}
+.brand b{display:block;font-size:15px;letter-spacing:-.01em;line-height:1.2}
+.brand small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:.02em}
+.hd-btns{display:flex;gap:6px;flex:none}
+.btn{background:#241c16;border:1px solid #4a3a2a;border-radius:9px;padding:7px 11px;font-size:12px;font-weight:700;white-space:nowrap;transition:border-color .12s,filter .12s}
+.btn:hover{border-color:#8a6a3c;filter:brightness(1.08)}
+.btn.gold{background:linear-gradient(180deg,#ffe2a2,#e4b04f);color:#261808;border-color:#f6d489}
+.btn.gold:hover{filter:brightness(1.05)}
+.hint{font-size:11.5px;line-height:1.55;color:#ffd6a3;background:#24180d;border:1px solid #573b1c;border-radius:10px;padding:6px 10px}
+.hint[hidden]{display:none}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@container (max-width:640px){.cols{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,#1a1511,#130f0c);border:1px solid var(--line);border-radius:var(--r);padding:10px 11px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.ptitle{display:flex;align-items:center;gap:6px;font-weight:700;font-size:12.5px;color:#ffe3ad;letter-spacing:.01em;flex-wrap:wrap}
+.badge{font-size:10.5px;font-weight:800;border-radius:6px;padding:1px 6px;letter-spacing:.04em}
+.badge.me{background:#0f2a3c;color:#8fd4ff;border:1px solid #1e567c}
+.badge.en{background:#3a1512;color:#ffa79b;border:1px solid #7a2d25}
+.row{display:flex;gap:6px}
+.row #myFilter{flex:0 0 36%;width:36%}
+.row #myId{flex:1 1 auto;width:auto}
+.opts{display:flex;gap:5px;flex-wrap:wrap}
+.opt{flex:1 1 0;min-width:56px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:6px 4px;border-radius:9px;background:#0c0a08;border:1px solid #3a2e22;font-weight:700;font-size:12px;white-space:nowrap}
+.opt .dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor}
+.opt:hover{border-color:#6b543a}
+.opt.on{border-color:var(--gold);background:#2b2114;color:#ffe7b6;box-shadow:inset 0 0 0 1px rgba(255,215,122,.22)}
+.profile{font-size:11.5px;line-height:1.55;color:var(--dim);background:#0d0b08;border:1px dashed #3a2e22;border-radius:8px;padding:5px 8px;overflow-wrap:anywhere}
+.profile b{color:#fff0d2;font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld label{font-size:10.5px;color:var(--dim);display:flex;justify-content:space-between;align-items:baseline;gap:4px;white-space:nowrap}
+.fld label b{color:var(--gold);font-size:12.5px}
+.adv{font-size:11px;color:var(--dim)}
+.adv[open]{display:flex;flex-direction:column;gap:6px}
+.adv>summary{font-size:11px;color:#bfae94;padding:1px 0}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+
+/* ---------- result ---------- */
+.result{background:linear-gradient(135deg,#201811,#140f0c);border:1px solid #4d3c28;border-radius:var(--r);padding:11px 12px;display:flex;flex-direction:column;gap:9px}
+.vhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.vnum{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.vtag{font-size:11.5px;font-weight:800;border:1px solid;border-radius:99px;padding:2px 10px;letter-spacing:.04em}
+.vsub{font-size:11.5px;color:var(--dim);flex:1 1 180px;min-width:0}
+.bar{position:relative;height:8px;border-radius:99px;background:#0b0907;overflow:hidden;border:1px solid #2b2219}
+.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .18s ease}
+.bar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.35)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@container (max-width:400px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metric{background:#0e0b09;border:1px solid #2e251c;border-radius:10px;padding:6px 8px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.metric span{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metric b{font-size:15.5px;font-weight:800;color:#fff3dc;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.metric small{font-size:9.8px;color:#8e806c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- rank ---------- */
+.rank{gap:7px}
+.rank .best{margin-left:auto;font-weight:800;color:var(--gold);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.rrows{display:flex;flex-direction:column;gap:5px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;border-radius:10px;border:1px solid #2a2118;background:#0e0b09}
+.rrow:hover{border-color:#6b543a}
+.rrow.on{border-color:#7a6238;background:#15100b}
+.rrow.best{background:linear-gradient(90deg,rgba(255,215,122,.16),rgba(255,215,122,.02) 70%);border-color:#6a5330}
+.rrow .rk{width:22px;height:22px;display:grid;place-items:center;border-radius:7px;background:#2a2115;color:var(--gold);font-weight:800;font-size:11px}
+.rrow.best .rk{background:linear-gradient(180deg,#ffe2a2,#e4b04f);color:#261808}
+.rrow .nm{min-width:0;display:flex;flex-direction:column;gap:1px}
+.rrow .nm b{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--txt)}
+.rrow .nm small{font-size:10px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrow .wp{font-weight:800;font-size:14.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rrow .wp small{display:block;font-weight:400;font-size:9.5px;color:var(--dim)}
+.tg{font-style:normal;font-weight:800;font-size:9.5px;color:#1d1407;background:var(--gold);border-radius:5px;padding:0 5px;margin-left:4px;letter-spacing:.02em}
+.tg.alt{background:#7fd4ff;color:#06202f}
+.advice{font-size:12px;line-height:1.55;background:#0e0b09;border-left:3px solid var(--gold);border-radius:0 9px 9px 0;padding:7px 10px;color:#f0e2c8}
+
+.foot{font-size:10.3px;line-height:1.6;color:#7d705f;padding:0 3px 6px}
+.collapsed .setup,.collapsed .hint,.collapsed .foot{display:none}
+
+/* ---------- PiP notice (main page while overlay is floating) ---------- */
+#pipNotice{display:none;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:24px}
+body.pip-out #pipNotice{display:flex}
+body.pip-out #app{display:none}
+#pipNotice .pn-mark{font-size:36px;color:var(--gold)}
+#pipNotice h2{font-size:18px;margin:8px 0 6px}
+#pipNotice p{color:var(--dim);margin:0 0 14px;line-height:1.6}
+#selftest{white-space:pre-wrap;margin:10px;padding:10px;background:#111;border:1px solid #444;font:12px/1.5 Consolas,monospace}
+</style>
+</head>
+<body>
+<div id="pipNotice">
+  <div>
+    <div class="pn-mark" aria-hidden="true">✦</div>
+    <h2>오버레이 창에서 실행 중입니다</h2>
+    <p>게임 위에 떠 있는 작은 창에서 조작하세요.<br>그 창을 닫으면 이 페이지로 돌아옵니다.</p>
+    <button type="button" class="btn gold" id="pipClose">오버레이 닫기</button>
+  </div>
+</div>
+
+<div id="app">
+  <header class="hd">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">✦</span>
+      <div><b>림버스 전투 보조</b><small>합 승률 · 기대 피해 · 최적의 수</small></div>
+    </div>
+    <div class="hd-btns">
+      <button type="button" class="btn" id="collapseBtn" title="설정 패널을 접고 결과만 표시">접기</button>
+      <button type="button" class="btn gold" id="pipBtn" title="항상 위에 떠 있는 오버레이 창 (Chrome/Edge 116+)">오버레이 띄우기</button>
+    </div>
+  </header>
+  <div class="hint" id="hint"></div>
+
+  <section class="setup cols" id="setup" aria-label="전투 입력">
+    <!-- ================= 내 쪽 ================= -->
+    <div class="panel">
+      <div class="ptitle"><span class="badge me">나</span> 내 인격 · 스킬</div>
+      <div class="row">
+        <input id="myFilter" type="search" placeholder="인격 검색 (이상, 호흡…)" autocomplete="off" spellcheck="false" aria-label="인격 검색">
+        <select id="myId" aria-label="내 인격 선택"></select>
+      </div>
+      <div class="opts" id="myOpts" role="group" aria-label="스킬 선택"></div>
+      <div class="profile" id="myProfile"></div>
+      <div class="fld">
+        <label>정신력 (SP) <b id="spMeVal">0</b></label>
+        <input type="range" id="spMe" data-me="sp" min="-45" max="45" step="1" aria-label="내 정신력">
+      </div>
+      <div class="grid2">
+        <div class="fld"><label title="합에서만 적용되는 합 위력 보정">합 위력 보정</label><input type="number" data-me="clashMod" step="1" inputmode="numeric"></div>
+        <div class="fld"><label title="모든 코인의 위력에 더해지는 보정 (합·피해 모두 적용)">코인 위력 보정</label><input type="number" data-me="coinMod" step="1" inputmode="numeric"></div>
+      </div>
+      <details class="adv">
+        <summary>고급 · 치명타 · 가하는 피해 보정</summary>
+        <div class="grid2">
+          <div class="fld"><label title="호흡 등으로 얻는 치명타 확률">치명타 확률 %</label><input type="number" data-me="crit" step="5" inputmode="decimal"></div>
+          <div class="fld"><label title="피해량 증가(합산) 보정">가하는 피해 +%</label><input type="number" data-me="dmg" step="10" inputmode="decimal"></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ================= 적 ================= -->
+    <div class="panel">
+      <div class="ptitle"><span class="badge en">적</span> 적 스킬 (합 상대)</div>
+      <div class="grid4">
+        <div class="fld"><label>기본 위력</label><input type="number" data-en="base" step="1" inputmode="numeric"></div>
+        <div class="fld"><label>코인 위력</label><input type="number" data-en="coin" step="1" inputmode="numeric"></div>
+        <div class="fld"><label>코인 수</label><input type="number" data-en="coins" step="1" min="1" max="12" inputmode="numeric"></div>
+        <div class="fld"><label>공격 레벨</label><input type="number" data-en="off" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="fld">
+        <label>적 정신력 (SP) <b id="spEnVal">0</b></label>
+        <input type="range" id="spEn" data-en="sp" min="-45" max="45" step="1" aria-label="적 정신력">
+      </div>
+      <div class="grid2">
+        <div class="fld"><label title="내가 적을 공격할 때 비교되는 방어 레벨">방어 레벨</label><input type="number" data-en="def" step="1" inputmode="numeric"></div>
+        <div class="fld"><label title="적의 합 위력 보정 (합에서만 적용)">합 위력 보정</label><input type="number" data-en="clashMod" step="1" inputmode="numeric"></div>
+      </div>
+      <details class="adv">
+        <summary>고급 · 코인 보정 · 치명타 · 피해 보정</summary>
+        <div class="grid2">
+          <div class="fld"><label>코인 위력 보정</label><input type="number" data-en="coinMod" step="1" inputmode="numeric"></div>
+          <div class="fld"><label>치명타 확률 %</label><input type="number" data-en="crit" step="5" inputmode="decimal"></div>
+          <div class="fld"><label title="적이 나에게 가하는 피해 증가(합산)">적이 가하는 피해 +%</label><input type="number" data-en="dmg" step="10" inputmode="decimal"></div>
+        </div>
+      </details>
+      <div class="res" id="resRow">
+        <div class="fld"><label id="resTypeLbl">적의 내성</label><select id="resType" aria-label="적의 공격 유형 내성"></select></div>
+        <div class="fld"><label id="resSinLbl">적의 죄악 내성</label><select id="resSin" aria-label="적의 죄악 내성"></select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="result" id="result" aria-label="계산 결과">
+    <div class="vhead">
+      <span class="vnum" id="winPct">0%</span>
+      <span class="vtag" id="verdictTag">—</span>
+      <span class="vsub" id="verdictSub"></span>
+    </div>
+    <div class="bar" title="합 승리 확률 (가운데 선 = 50%)"><i id="winBar"></i></div>
+    <div class="metrics">
+      <div class="metric"><span>내 합 위력</span><b id="mMyRange">-</b><small id="mMyAvg"></small></div>
+      <div class="metric"><span>적 합 위력</span><b id="mEnRange">-</b><small id="mEnAvg"></small></div>
+      <div class="metric"><span>승리 시 남는 코인</span><b id="mLeft">-</b><small id="mEx"></small></div>
+      <div class="metric"><span>주는 피해 (기대)</span><b id="mDealt">-</b><small id="mDealtS"></small></div>
+      <div class="metric"><span>받는 피해 (기대)</span><b id="mTaken">-</b><small id="mTakenS"></small></div>
+      <div class="metric"><span>앞면 확률 (나·적)</span><b id="mFace">-</b><small id="mFaceS"></small></div>
+    </div>
+  </section>
+
+  <section class="panel rank" id="rank" aria-label="최적의 수">
+    <div class="ptitle">최적의 수 <span class="best" id="bestLine"></span></div>
+    <div class="rrows" id="rankRows"></div>
+    <div class="advice" id="advice"></div>
+  </section>
+
+  <footer class="foot">
+    계산: 앞면 확률(50%+SP, 5~95%) · 코인별 굴림 분포 · 공격 레벨 3 차이당 합 위력 ±1 · 낮은 쪽 앞 코인 소모 · 동점 재굴림(99합 시 취소)을 정확히 반영합니다.
+    피해: 코인 위력 × (1 + 공격유형·죄악 저항 + 레벨 차 + 합 횟수×3% + 치명타×20%) × (1 + 피해 보정)의 기대값. 패시브·상태이상·코인 효과·수비 경감·반격 피해는 반영하지 않은 참고용 추정치입니다.
+  </footer>
+</div>
+
+<pre id="selftest" hidden></pre>
+
+<script src="../js/data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+   *  0. 기본 상수 · 유틸
+   * ============================================================ */
+  var DATA = (window.LIMBUS_DATA && window.LIMBUS_DATA.identities) || [];
+  var META = (window.LIMBUS_DATA && window.LIMBUS_DATA.meta) || {};
+  var appEl = document.getElementById('app');
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+
+  var SIN = { crimson: '분노', scarlet: '색욕', amber: '나태', shamrock: '탐식', azure: '우울', indigo: '오만', violet: '질투' };
+  var TYPE = { slash: '참격', penetrate: '관통', hit: '타격', guard: '가드', evade: '회피', counter: '반격' };
+  var SIN_KEYS = Object.keys(SIN);
+  var TYPE_KEYS = ['slash', 'penetrate', 'hit'];
+  var SIN_COLOR = { crimson: '#ff4b33', scarlet: '#ff651a', amber: '#ffba57', shamrock: '#cbe900', azure: '#3fdeff', indigo: '#2f7fe0', violet: '#c244ff' };
+  Object.keys(META.sinColors || {}).forEach(function (k) { SIN_COLOR[k] = META.sinColors[k]; });
+  var RES_OPTS = [['0.5', '×0.5'], ['0.75', '×0.75'], ['1', '×1'], ['1.5', '×1.5'], ['2', '×2'], ['0', '×0 (면역)']];
+  var LS_KEY = 'limbus-battle-overlay-v1';
+  var RANGE = {
+    me: { sp: [-45, 45], clashMod: [-20, 20], coinMod: [-20, 20], crit: [0, 100], dmg: [-90, 300] },
+    en: { base: [0, 99], coin: [-30, 30], coins: [1,12], off: [1, 99], def: [1, 99], sp: [-45, 45], clashMod: [-30, 30], coinMod: [-30, 30], crit: [0, 100], dmg: [-90, 300] }
+  };
+  var HINT_DEFAULT = '① 내 인격·스킬 선택 → ② 적 스킬 입력 → ③ [오버레이 띄우기]를 누르면 게임 위에 항상 뜨는 작은 창이 열립니다. 게임 중에는 [접기]로 결과만 남기세요.';
+
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function num(v, d) {
+    var n = typeof v === 'number' ? v : parseFloat(String(v == null ? '' : v).replace(/[^0-9.+\-]/g, ''));
+    return isFinite(n) ? n : d;
+  }
+  function sgn(v) { return (v >= 0 ? '+' : '') + v; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ============================================================
+   *  1. 계산 엔진
+   * ============================================================ */
+  // 앞면 확률: 50% + SP(%), 5%~95%로 제한
+  function heads(sp) { return clamp(0.5 + num(sp, 0) / 100, 0.05, 0.95); }
+
+  // 저항 보정: x<1 은 절반만, x>=1 은 그대로, x<0(면역)은 -0.5
+  function resTerm(x) { return x < 0 ? -0.5 : x < 1 ? (x - 1) / 2 : x - 1; }
+  // 공격/방어 레벨 차에 따른 피해 보정
+  function lvlTerm(off, def) { var d = off - def; return d / (Math.abs(d) + 25); }
+  // 반올림 (0.5는 짝수로)
+  function roundEven(v) { var f = Math.floor(v), d = v - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : (f % 2 === 0 ? f : f + 1); }
+
+  // k개 코인을 굴렸을 때의 합 위력 분포: dists[k] = Map(power -> prob). dists[0]은 기본 위력.
+  // 위력은 0 아래로 내려가지 않는다.
+  function powerDists(base, coinP, coins, h) {
+    var dists = [new Map()];
+    dists[0].set(Math.max(0, base), 1);
+    for (var i = 1; i <= coins; i++) {
+      var prev = dists[i - 1], nd = new Map();
+      prev.forEach(function (pr, p) {
+        var hp = Math.max(0, p + coinP);
+        nd.set(hp, (nd.get(hp) || 0) + pr * h);
+        nd.set(p, (nd.get(p) || 0) + pr * (1 - h));
+      });
+      dists.push(nd);
+    }
+    return dists;
+  }
+  function distAvg(d) { var e = 0; d.forEach(function (pr, p) { e += p * pr; }); return e; }
+  function distRange(d) { var lo = Infinity, hi = -Infinity; d.forEach(function (_, p) { if (p < lo) lo = p; if (p > hi) hi = p; }); return [lo, hi]; }
+  function distTotal(d) { var s = 0; d.forEach(function (pr) { s += pr; }); return s; }
+
+  // 합(Clash) 결과 분포.
+  // A, B: { base, coin, coins, h }  (base에는 합 위력 보정·레벨 보정이 이미 더해진 값)
+  // 반환: { W: Map(r*1000+k -> prob), L: Map(r*1000+k -> prob), D: prob }
+  //   W = 내가 이김(남은 내 코인 r, 소모한 합 횟수 k), L = 적이 이김(남은 적 코인 r, 합 횟수 k), D = 무승부(99합 취소)
+  function clashOutcome(A, B) {
+    var dA = powerDists(A.base, A.coin, A.coins, A.h);
+    var dB = powerDists(B.base, B.coin, B.coins, B.h);
+    var memo = new Map(), M = 1000;
+    function addShift(dst, src, f) {
+      src.forEach(function (pr, key) {
+        var r = Math.floor(key / M), k = key % M, nk = r * M + k + 1;
+        dst.set(nk, (dst.get(nk) || 0) + pr * f);
+      });
+    }
+    function solve(a, b) {
+      var id = a * 100 + b;
+      if (memo.has(id)) return memo.get(id);
+      var res;
+      if (b === 0) { res = { W: new Map([[a * M, 1]]), L: new Map(), D: 0 }; }
+      else if (a === 0) { res = { W: new Map(), L: new Map([[b * M, 1]]), D: 0 }; }
+      else {
+        var W = new Map(), L = new Map(), pt = 0, cd = 0;
+        dA[a].forEach(function (px, x) {
+          dB[b].forEach(function (py, y) {
+            var p = px * py;
+            if (p === 0) return;
+            if (x > y) { var cw = solve(a, b - 1); addShift(W, cw.W, p); addShift(L, cw.L, p); cd += p * cw.D; }
+            else if (x < y) { var cl = solve(a - 1, b); addShift(W, cl.W, p); addShift(L, cl.L, p); cd += p * cl.D; }
+            else pt += p;
+          });
+        });
+        var den = 1 - pt;
+        if (den < 1e-12) { res = { W: new Map(), L: new Map(), D: 1 }; }
+        else {
+          [W, L].forEach(function (m) { m.forEach(function (v, k) { m.set(k, v / den); }); });
+          res = { W: W, L: L, D: cd / den };
+        }
+      }
+      memo.set(id, res);
+      return res;
+    }
+    return solve(A.coins, B.coins);
+  }
+
+  // 일방 공격(코인 n개)의 기대 피해.
+  // staticSum = 저항 + 레벨차 + 합 횟수*0.03 + 치명타*0.2, dyn = (1 + 피해 보정/100)
+  function attackEV(n, base, coinP, h, staticSum, dyn) {
+    var f = Math.max(0, 1 + staticSum) * dyn;
+    var dp = new Map([[Math.max(0, base), 1]]), ev = 0;
+    for (var i = 1; i <= n; i++) {
+      var nd = new Map();
+      dp.forEach(function (pr, p) {
+        var hp = Math.max(0, p + coinP);
+        nd.set(hp, (nd.get(hp) || 0) + pr * h);
+        nd.set(p, (nd.get(p) || 0) + pr * (1 - h));
+      });
+      dp = nd;
+      dp.forEach(function (pr, p) {
+        var dmg = Math.max(1, roundEven(p * f));
+        ev += pr * dmg;
+      });
+    }
+    return ev;
+  }
+
+  /* ============================================================
+   *  2. 인격 데이터 파싱 (지연 캐시)
+   * ============================================================ */
+  var parsedCache = new Map();
+  // 데이터의 coins(xN) 필드는 실제 코인 수와 다른 경우가 많아(예: 연격 6+2가 x1로 표기),
+  // 스탯의 '최대 위력'에서 코인 수를 역산한다.  양수 코인: 최대 = 기본 + 코인×n,  음수 코인: 최소 = 기본 − |코인|×n
+  function coinsFromStats(s, base, coin) {
+    var mp = NaN;
+    (s.stats || []).forEach(function (st) { if (st.label === '최대 위력') mp = num(st.value, NaN); });
+    if (isFinite(mp) && coin !== 0) {
+      var est = Math.round(Math.abs(mp - base) / Math.abs(coin));
+      if (est >= 1 && est <= 8) return est;
+    }
+    return Math.max(1, Math.round(num(s.coins, 1)));
+  }
+  function getIdentity(id) {
+    var p = parsedCache.get(id);
+    if (p) return p;
+    var raw = null;
+    for (var i = 0; i < DATA.length; i++) if (DATA[i].id === id) { raw = DATA[i]; break; }
+    if (!raw) raw = DATA[0];
+
+    var res = { slash: 1, penetrate: 1, hit: 1 };
+    (raw.resistances || []).forEach(function (r) {
+      var m = parseFloat(String(r.mult == null ? '' : r.mult).replace(/[^0-9.]/g, ''));
+      if (isFinite(m) && (r.type in res)) res[r.type] = m;
+    });
+    var defLvl = parseFloat(String(raw.defense && raw.defense.value).replace(/[^0-9.]/g, ''));
+    if (!isFinite(defLvl) || defLvl < 1) defLvl = 65;
+
+    var opts = [];
+    (raw.skills || []).forEach(function (s, idx) {
+      var ol = null;
+      (s.stats || []).forEach(function (st) { if (st.label === '공격 레벨') ol = st; });
+      var base = num(s.base, 0), coin = num(s.coin, 0);
+      opts.push({
+        short: 'S' + (idx + 1), name: s.name || ('스킬 ' + (idx + 1)),
+        base: base, coin: coin, coins: coinsFromStats(s, base, coin),
+        off: ol ? num(ol.value, 65) : 65, sinKey: s.sinKey, typeKey: s.typeKey, isDef: false
+      });
+    });
+    var dCount = {};
+    (raw.defenses || []).forEach(function (s) {
+      var st = null;
+      (s.stats || []).forEach(function (x) { if (x.label === '방어 레벨') st = x; });
+      var tk = s.typeKey || 'guard';
+      var dBase = num(s.base, 0), dCoin = num(s.coin, 0);
+      dCount[tk] = (dCount[tk] || 0) + 1;
+      opts.push({
+        short: (TYPE[tk] || '수비') + (dCount[tk] > 1 ? dCount[tk] : ''), name: s.name || '수비',
+        base: dBase, coin: dCoin, coins: coinsFromStats(s, dBase, dCoin),
+        off: st ? num(st.value, defLvl) : defLvl, sinKey: s.sinKey, typeKey: tk, isDef: true
+      });
+    });
+
+    p = { raw: raw, opts: opts, defLvl: defLvl, res: res };
+    parsedCache.set(id, p);
+    return p;
+  }
+
+  // 한 옵션(내 스킬/수비) vs 적 스킬 평가
+  function evaluate(id, opt, me, en) {
+    var hMe = heads(me.sp), hEn = heads(en.sp);
+    var myCoins = Math.max(1, Math.round(opt.coins));
+    var enCoins = clamp(Math.round(num(en.coins, 2)), 1, 12);
+    var coinMe = opt.coin + num(me.coinMod, 0), coinEn = num(en.coin, 0) + num(en.coinMod, 0);
+    var enOff = Math.max(1, num(en.off, 65)), enDef = Math.max(1, num(en.def, 65));
+    var diff = opt.off - enOff;
+    var lvMe = diff > 0 ? Math.floor(diff / 3) : 0;   // 레벨 3 차이당 합 위력 +1
+    var lvEn = diff < 0 ? Math.floor(-diff / 3) : 0;
+    var A = { base: opt.base + num(me.clashMod, 0) + lvMe, coin: coinMe, coins: myCoins, h: hMe };
+    var B = { base: Math.max(0, num(en.base, 0)) + num(en.clashMod, 0) + lvEn, coin: coinEn, coins: enCoins, h: hEn };
+
+    var out = clashOutcome(A, B);
+    var dA = powerDists(A.base, A.coin, A.coins, A.h)[A.coins];
+    var dB = powerDists(B.base, B.coin, B.coins, B.h)[B.coins];
+
+    var pW = 0, pL = 0, evDealt = 0, evTaken = 0, leftCoins = 0, exSum = 0;
+    var myDefLvl = opt.isDef ? opt.off : id.defLvl;
+    var meDyn = 1 + num(me.dmg, 0) / 100, enDyn = 1 + num(en.dmg, 0) / 100;
+    var meCrit = clamp(num(me.crit, 0), 0, 100) / 100, enCrit = clamp(num(en.crit, 0), 0, 100) / 100;
+
+    out.W.forEach(function (pr, key) {
+      var r = Math.floor(key / 1000), k = key % 1000;
+      pW += pr; leftCoins += pr * r; exSum += pr * k;
+      if (!opt.isDef) {
+        var tyRes = en.resType[opt.typeKey]; if (tyRes == null) tyRes = 1;
+        var snRes = en.resSin[opt.sinKey]; if (snRes == null) snRes = 1;
+        var st = resTerm(tyRes) + resTerm(snRes) + lvlTerm(opt.off, enDef) + 0.03 * k + 0.2 * meCrit;
+        evDealt += pr * attackEV(r, opt.base, coinMe, hMe, st, meDyn);
+      }
+    });
+    out.L.forEach(function (pr, key) {
+      var r = Math.floor(key / 1000), k = key % 1000;
+      pL += pr; exSum += pr * k;
+      var tyRes = id.res[en.typeKey]; if (tyRes == null) tyRes = 1;
+      var st = resTerm(tyRes) + lvlTerm(enOff, myDefLvl) + 0.03 * k + 0.2 * enCrit;
+      evTaken += pr * attackEV(r, Math.max(0, num(en.base, 0)), coinEn, hEn, st, enDyn);
+    });
+    var pD = clamp(out.D, 0, 1);
+    var myRg = distRange(dA), enRg = distRange(dB);
+    return {
+      opt: opt, pW: pW, pL: pL, pD: pD, evDealt: evDealt, evTaken: evTaken,
+      condDealt: pW > 1e-12 ? evDealt / pW : 0, condTaken: pL > 1e-12 ? evTaken / pL : 0,
+      leftCoins: pW > 1e-12 ? leftCoins / pW : 0,
+      exchanges: (pW + pL) > 1e-12 ? exSum / (pW + pL) : 0,
+      myRange: myRg, myAvg: distAvg(dA), enRange: enRg, enAvg: distAvg(dB)
+    };
+  }
+
+  /* ============================================================
+   *  3. 상태 · 저장
+   * ============================================================ */
+  function defaultState() {
+    var resSin = {}, resType = {};
+    SIN_KEYS.forEach(function (k) { resSin[k] = 1; });
+    TYPE_KEYS.forEach(function (k) { resType[k] = 1; });
+    return {
+      myId: '10101', myOpt: 0, filter: '',
+      me: { sp: 0, clashMod: 0, coinMod: 0, crit: 0, dmg: 0 },
+      en: { base: 5, coin: 3, coins: 2, off: 65, def: 65, sp: 0, clashMod: 0, coinMod: 0, crit: 0, dmg: 0, typeKey: 'hit', sinKey: 'crimson', resType: resType, resSin: resSin }
+    };
+  }
+  function loadState() {
+    var st = defaultState();
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (typeof raw.myId === 'string') {
+          for (var i = 0; i < DATA.length; i++) if (DATA[i].id === raw.myId) { st.myId = raw.myId; break; }
+        }
+        if (isFinite(raw.myOpt)) st.myOpt = clamp(Math.round(raw.myOpt), 0, 9);
+        ['me', 'en'].forEach(function (side) {
+          var src = raw[side]; if (!src || typeof src !== 'object') return;
+          Object.keys(st[side]).forEach(function (k) {
+            if (k === 'resType' || k === 'resSin') {
+              var d = src[k]; if (!d || typeof d !== 'object') return;
+              Object.keys(st[side][k]).forEach(function (kk) {
+                var v = num(d[kk], NaN);
+                if (isFinite(v)) st[side][k][kk] = clamp(v, 0, 9);
+              });
+            } else if (k === 'typeKey' || k === 'sinKey') {
+              if (typeof src[k] === 'string') st[side][k] = src[k];
+            } else {
+              var v2 = num(src[k], NaN);
+              if (isFinite(v2)) st[side][k] = clamp(v2, RANGE[side][k][0], RANGE[side][k][1]);
+            }
+          });
+        });
+      }
+    } catch (e) {}
+    return st;
+  }
+  var state = loadState();
+  function persist() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* ============================================================
+   *  4. DOM
+   * ============================================================ */
+  var el = {
+    hint: $('#hint'), collapseBtn: $('#collapseBtn'), pipBtn: $('#pipBtn'),
+    myFilter: $('#myFilter'), myId: $('#myId'), myOpts: $('#myOpts'), myProfile: $('#myProfile'),
+    spMe: $('#spMe'), spMeVal: $('#spMeVal'), spEn: $('#spEn'), spEnVal: $('#spEnVal'),
+    resRow: $('#resRow'), resType: $('#resType'), resSin: $('#resSin'), resTypeLbl: $('#resTypeLbl'), resSinLbl: $('#resSinLbl'),
+    winPct: $('#winPct'), tag: $('#verdictTag'), sub: $('#verdictSub'), bar: $('#winBar'),
+    mMyRange: $('#mMyRange'), mMyAvg: $('#mMyAvg'), mEnRange: $('#mEnRange'), mEnAvg: $('#mEnAvg'),
+    mLeft: $('#mLeft'), mEx: $('#mEx'), mDealt: $('#mDealt'), mDealtS: $('#mDealtS'), mTaken: $('#mTaken'), mTakenS: $('#mTakenS'),
+    mFace: $('#mFace'), mFaceS: $('#mFaceS'),
+    rankRows: $('#rankRows'), advice: $('#advice'), bestLine: $('#bestLine')
+  };
+
+  function updateSpLabels() {
+    el.spMeVal.textContent = sgn(state.me.sp);
+    el.spEnVal.textContent = sgn(state.en.sp);
+  }
+  function showHint(msg) {
+    if (!msg) { el.hint.hidden = true; el.hint.textContent = ''; return; }
+    el.hint.hidden = false; el.hint.textContent = msg;
+  }
+
+  /* ---------- 내 인격 선택 목록 ---------- */
+  function fillIdentitySelect() {
+    var q = String(state.filter || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    var list = DATA.filter(function (x) {
+      var hay = (x.sinner + ' ' + x.title).toLowerCase();
+      return q.every(function (w) { return hay.indexOf(w) !== -1; });
+    });
+    if (!list.length) { el.myId.innerHTML = '<option value="">검색 결과 없음</option>'; return false; }
+    var found = list.some(function (x) { return x.id === state.myId; });
+    if (!found) { state.myId = list[0].id; state.myOpt = 0; }
+    el.myId.innerHTML = list.map(function (x) {
+      return '<option value="' + x.id + '">' + esc(x.sinner) + ' · ' + esc(x.title) + '</option>';
+    }).join('');
+    el.myId.value = state.myId;
+    return true;
+  }
+
+  function renderIdentity() {
+    var id = getIdentity(state.myId);
+    if (state.myOpt < 0 || state.myOpt >= id.opts.length) state.myOpt = 0;
+    el.myOpts.innerHTML = id.opts.map(function (o, i) {
+      return '<button type="button" class="opt' + (i === state.myOpt ? ' on' : '') + '" data-opt="' + i + '" title="' + esc(o.name) + ' (' + (o.isDef ? '수비' : '공격') + ')">'
+        + '<i class="dot" style="background:' + (SIN_COLOR[o.sinKey] || '#999') + ';color:' + (SIN_COLOR[o.sinKey] || '#999') + '"></i>' + esc(o.short) + '</button>';
+    }).join('');
+    var o = id.opts[state.myOpt];
+    var color = SIN_COLOR[o.sinKey] || '#ccc';
+    var html = '<b>' + esc(o.name) + '</b> — 기본 ' + o.base + ' · 코인 ' + sgn(o.coin) + ' ×' + o.coins + ' · ' + (o.isDef ? '방어' : '공격') + ' 레벨 ' + o.off;
+    if (!o.isDef) html += ' · <span style="color:' + color + '">' + esc(SIN[o.sinKey] || o.sinKey || '') + ' ' + esc(TYPE[o.typeKey] || o.typeKey || '') + '</span>';
+    el.myProfile.innerHTML = html;
+  }
+
+  function renderResSelects() {
+    var id = getIdentity(state.myId), o = id.opts[state.myOpt];
+    if (o.isDef) { el.resRow.style.display = 'none'; return; }
+    el.resRow.style.display = '';
+    var tk = o.typeKey, sk = o.sinKey;
+    el.resTypeLbl.textContent = '적의 ' + (TYPE[tk] || tk) + ' 내성';
+    if (el.resType.dataset.key !== tk) {
+      el.resType.dataset.key = tk;
+      el.resType.innerHTML = RES_OPTS.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + '</option>'; }).join('');
+    }
+    el.resType.value = String(state.en.resType[tk] == null ? 1 : state.en.resType[tk]);
+    el.resSinLbl.textContent = '적의 ' + (SIN[sk] || sk) + ' 내성';
+    if (el.resSin.dataset.key !== sk) {
+      el.resSin.dataset.key = sk;
+      el.resSin.innerHTML = RES_OPTS.map(function (r) { return '<option value="' + r[0] + '">' + r[1] + '</option>'; }).join('');
+    }
+    el.resSin.value = String(state.en.resSin[sk] == null ? 1 : state.en.resSin[sk]);
+  }
+
+  /* ---------- 결과 · 추천 그리기 ---------- */
+  function verdictOf(r) {
+    if (r.pD > 0.999) return { label: '합 취소', color: '#9a8c78' };
+    var p = r.pW;
+    if (p >= 0.9) return { label: '압도', color: '#6ee7a0' };
+    if (p >= 0.6) return { label: '유리', color: '#a7e26b' };
+    if (p >= 0.4) return { label: '박빙', color: '#ffd166' };
+    if (p >= 0.1) return { label: '불리', color: '#ff9a5c' };
+    return { label: '절망', color: '#ff6b6b' };
+  }
+  function pct(p) { return (clamp(p, 0, 1) * 100).toFixed(1) + '%'; }
+  function rangeTxt(rg) { return rg[0] === rg[1] ? String(rg[0]) : rg[0] + ' ~ ' + rg[1]; }
+
+  function adviceText(best) {
+    var nm = best.opt.short + ' 「' + best.opt.name + '」';
+    var p = best.pW;
+    if (best.pD > 0.999) return '두 스킬이 항상 같은 위력이라 합이 취소됩니다(무승부). 다른 스킬·수비를 고르세요.';
+    if (p >= 0.999) return '확정 승리입니다. ' + nm + '(으)로 맞합하면 100% 이깁니다. 승리 시 기대 피해 ' + best.evDealt.toFixed(1) + '.';
+    if (p >= 0.9) return '압도적으로 유리합니다. ' + nm + '(으)로 맞합하세요. 승률 ' + pct(p) + ', 승리 시 기대 피해 ' + best.evDealt.toFixed(1) + '.';
+    if (p >= 0.6) return '유리한 합입니다. ' + nm + ' 추천 — 승률 ' + pct(p) + ', 기대 피해 ' + best.evDealt.toFixed(1) + '.';
+    if (p >= 0.4) return '박빙입니다. 최선은 ' + nm + '(승률 ' + pct(p) + '). 합이 어렵다면 수비·에고 사용을 고려하세요.';
+    return '합이 불리합니다(최선 ' + nm + ' 승률 ' + pct(p) + '). 합을 피하고 수비·에고·교체를 고려하세요.';
+  }
+
+  function paintResult(r, best) {
+    var v = verdictOf(r);
+    el.winPct.textContent = pct(r.pW);
+    el.winPct.style.color = v.color;
+    el.tag.textContent = v.label;
+    el.tag.style.color = v.color;
+    el.tag.style.borderColor = v.color + '88';
+    el.tag.style.background = v.color + '1c';
+    el.bar.style.width = (clamp(r.pW, 0, 1) * 100).toFixed(1) + '%';
+    el.bar.style.background = 'linear-gradient(90deg,' + v.color + ',#ffd77a)';
+
+    var head = (r.opt.isDef ? '수비' : '공격') + ' 「' + r.opt.name + '」 vs 적 — 합 승리 확률';
+    if (best && r.idx !== best.idx) head += ' · 최적: ' + best.opt.short + ' 「' + best.opt.name + '」 ' + pct(best.pW);
+    el.sub.textContent = head;
+
+    el.mMyRange.textContent = rangeTxt(r.myRange);
+    el.mMyAvg.textContent = '기대 ' + r.myAvg.toFixed(1) + ' · 레벨 ' + r.opt.off;
+    el.mEnRange.textContent = rangeTxt(r.enRange);
+    el.mEnAvg.textContent = '기대 ' + r.enAvg.toFixed(1) + ' · 레벨 ' + state.en.off;
+    el.mLeft.textContent = r.leftCoins.toFixed(1) + '개';
+    el.mEx.textContent = '합 ' + r.exchanges.toFixed(1) + '회 · 무승부 ' + pct(r.pD);
+    el.mDealt.textContent = r.opt.isDef ? '—' : r.evDealt.toFixed(1);
+    el.mDealtS.textContent = r.opt.isDef ? '수비 기술은 피해 미계산' : (r.pW > 1e-9 ? '승리 시 평균 ' + r.condDealt.toFixed(1) : '승리 확률 0%');
+    el.mTaken.textContent = r.evTaken.toFixed(1);
+    el.mTakenS.textContent = r.pL > 1e-9 ? '패배 시 평균 ' + r.condTaken.toFixed(1) : '패배 확률 0%';
+    el.mFace.textContent = Math.round(heads(state.me.sp) * 100) + '% · ' + Math.round(heads(state.en.sp) * 100) + '%';
+    el.mFaceS.textContent = '내 SP ' + sgn(state.me.sp) + ' · 적 SP ' + sgn(state.en.sp);
+  }
+
+  function paintRank(sorted, best, selIdx) {
+    var maxDmg = 0;
+    sorted.forEach(function (r) { if (r.evDealt > maxDmg) maxDmg = r.evDealt; });
+    el.rankRows.innerHTML = sorted.map(function (r, i) {
+      var tags = '';
+      if (r.idx === best.idx) tags += '<em class="tg">최적</em>';
+      else if (r.evDealt > 0 && r.evDealt === maxDmg) tags += '<em class="tg alt">딜 최대</em>';
+      return '<button type="button" class="rrow' + (r.idx === best.idx ? ' best' : '') + (r.idx === selIdx ? ' on' : '') + '" data-opt="' + r.idx + '">'
+        + '<span class="rk">' + (i + 1) + '</span>'
+        + '<span class="nm"><b>' + esc(r.opt.short) + ' · ' + esc(r.opt.name) + '</b>'
+        + '<small>주는 피해 ' + r.evDealt.toFixed(1) + ' · 남는 코인 ' + r.leftCoins.toFixed(1) + ' · 받는 피해 ' + r.evTaken.toFixed(1) + tags + '</small></span>'
+        + '<span class="wp" style="color:' + verdictOf(r).color + '">' + pct(r.pW) + '<small>합 승리</small></span>'
+        + '</button>';
+    }).join('');
+    el.bestLine.textContent = best.opt.short + ' 「' + best.opt.name + '」 ' + pct(best.pW);
+    el.advice.textContent = adviceText(best);
+  }
+
+  function compute() {
+    var id = getIdentity(state.myId);
+    var rows = id.opts.slice(0, 3).map(function (o, i) {
+      var r = evaluate(id, o, state.me, state.en); r.idx = i; return r;
+    });
+    var selIdx = clamp(state.myOpt, 0, id.opts.length - 1);
+    var sel;
+    if (selIdx < 3) sel = rows[selIdx];
+    else { sel = evaluate(id, id.opts[selIdx], state.me, state.en); sel.idx = selIdx; }
+    var sorted = rows.slice().sort(function (a, b) { return (b.pW - a.pW) || (b.evDealt - a.evDealt); });
+    var best = sorted[0];
+    paintResult(sel, best);
+    paintRank(sorted, best, selIdx);
+    persist();
+  }
+
+  /* ============================================================
+   *  5. 입력 이벤트
+   * ============================================================ */
+  function syncInputsFromState() {
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-me]'), function (x) { x.value = state.me[x.dataset.me]; });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-en]'), function (x) { x.value = state.en[x.dataset.en]; });
+    el.myFilter.value = state.filter || '';
+  }
+
+  appEl.addEventListener('input', function (e) {
+    var t = e.target;
+    if (!t || !t.dataset) return;
+    if (t === el.myFilter) {
+      state.filter = t.value;
+      fillIdentitySelect();
+      renderIdentity();
+      renderResSelects();
+      compute();
+      return;
+    }
+    var side = t.dataset.me ? 'me' : (t.dataset.en ? 'en' : null);
+    if (!side) return;
+    var k = side === 'me' ? t.dataset.me : t.dataset.en;
+    var rg = RANGE[side][k];
+    if (!rg) return;
+    var v = num(t.value, NaN);
+    if (!isFinite(v)) return;
+    if (k === 'coins') v = Math.round(v);
+    state[side][k] = clamp(v, rg[0], rg[1]);
+    if (k === 'sp') updateSpLabels();
+    compute();
+  });
+
+  appEl.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t) return;
+    if (t === el.myId) {
+      if (t.value) {
+        state.myId = t.value; state.myOpt = 0;
+        renderIdentity(); renderResSelects(); compute();
+      }
+      return;
+    }
+    if (t === el.resType || t === el.resSin) {
+      var id = getIdentity(state.myId), o = id.opts[state.myOpt];
+      if (o.isDef) return;
+      if (t === el.resType) state.en.resType[o.typeKey] = num(t.value, 1);
+      else state.en.resSin[o.sinKey] = num(t.value, 1);
+      compute();
+      return;
+    }
+    if (t.dataset && (t.dataset.me || t.dataset.en)) {
+      var side = t.dataset.me ? 'me' : 'en';
+      var k = side === 'me' ? t.dataset.me : t.dataset.en;
+      // blur 시 정규화된 값으로 되돌림
+      if (k !== 'sp') t.value = state[side][k];
+    }
+  });
+
+  appEl.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-opt]') : null;
+    if (!b) return;
+    if (!b.classList.contains('opt') && !b.classList.contains('rrow')) return;
+    state.myOpt = Number(b.dataset.opt) || 0;
+    renderIdentity();
+    renderResSelects();
+    compute();
+  });
+
+  el.collapseBtn.addEventListener('click', function () {
+    var c = appEl.classList.toggle('collapsed');
+    el.collapseBtn.textContent = c ? '펼치기' : '접기';
+  });
+
+  /* ============================================================
+   *  6. 오버레이 (Document Picture-in-Picture = 항상 위 창)
+   * ============================================================ */
+  var pipWin = null;
+
+  function toggleOverlay() {
+    if (pipWin) { try { pipWin.close(); } catch (e) {} return; }
+    var dpip = window.documentPictureInPicture;
+    if (!dpip || typeof dpip.requestWindow !== 'function') {
+      showHint('이 브라우저는 항상 위 오버레이(PiP)를 지원하지 않습니다. Chrome 또는 Edge 116 이상에서 열어 주세요. 지금은 별도 팝업 창으로 엽니다.');
+      try { window.open(location.href, 'limbusOverlayWin', 'popup=yes,width=480,height=820'); } catch (e) {}
+      return;
+    }
+    dpip.requestWindow({ width: 480, height: 820 }).then(function (w) {
+      pipWin = w;
+      w.document.documentElement.lang = 'ko';
+      w.document.title = '림버스 전투 보조';
+      Array.prototype.forEach.call(document.querySelectorAll('style'), function (s) {
+        w.document.head.appendChild(s.cloneNode(true));
+      });
+      w.document.body.style.margin = '0';
+      w.document.body.appendChild(appEl);
+      appEl.classList.add('in-pip');
+      document.body.classList.add('pip-out');
+      el.pipBtn.textContent = '오버레이 닫기';
+      showHint('');
+      w.addEventListener('pagehide', onPipClosed);
+      if (w.documentPictureInPicture && w.documentPictureInPicture.resizeBy) { /* 크기 조절은 사용자가 직접 */ }
+    }).catch(function (err) {
+      showHint('오버레이 창을 열지 못했습니다: ' + (err && err.message ? err.message : err));
+    });
+  }
+
+  function onPipClosed() {
+    var w = pipWin; pipWin = null;
+    if (w) { try { w.removeEventListener('pagehide', onPipClosed); } catch (e) {} }
+    document.body.classList.remove('pip-out');
+    appEl.classList.remove('in-pip');
+    var pre = $('#selftest');
+    if (pre && pre.parentNode) pre.parentNode.insertBefore(appEl, pre); else document.body.appendChild(appEl);
+    el.pipBtn.textContent = '오버레이 띄우기';
+    showHint(HINT_DEFAULT);
+  }
+
+  el.pipBtn.addEventListener('click', toggleOverlay);
+  var pipCloseBtn = $('#pipClose');
+  if (pipCloseBtn) pipCloseBtn.addEventListener('click', function () { if (pipWin) { try { pipWin.close(); } catch (e) {} } });
+
+  /* ============================================================
+   *  7. 자체 점검 (?selftest=1)
+   * ============================================================ */
+  function runSelfTest() {
+    var out = [];
+    function ok(name, cond, detail) { out.push([name, !!cond, detail || '']); }
+    var o;
+
+    o = clashOutcome({ base: 10, coin: 0, coins: 1, h: 0.5 }, { base: 5, coin: 0, coins: 1, h: 0.5 });
+    ok('deterministic win', Math.abs(distTotal(o.W) - 1) < 1e-9 && o.W.has(1 * 1000 + 1) && distTotal(o.L) === 0);
+
+    // 1코인: 내 [6(5%), 10(95%)] vs 적 [7(50%), 9(50%)] → 승률 95%
+    o = clashOutcome({ base: 6, coin: 4, coins: 1, h: 0.95 }, { base: 7, coin: 2, coins: 1, h: 0.5 });
+    ok('1v1 win 0.95', Math.abs(distTotal(o.W) - 0.95) < 1e-9 && Math.abs(distTotal(o.L) - 0.05) < 1e-9, distTotal(o.W).toFixed(6));
+
+    o = clashOutcome({ base: 8, coin: 3, coins: 2, h: 0.5 }, { base: 8, coin: 3, coins: 2, h: 0.5 });
+    ok('symmetric 2v2 = 0.5', Math.abs(distTotal(o.W) - 0.5) < 1e-9 && Math.abs(distTotal(o.L) - 0.5) < 1e-9, distTotal(o.W).toFixed(6));
+
+    o = clashOutcome({ base: 5, coin: 0, coins: 2, h: 0.5 }, { base: 5, coin: 0, coins: 1, h: 0.5 });
+    ok('always-tie → draw', o.D > 0.999 && distTotal(o.W) + distTotal(o.L) < 1e-9);
+
+    // 내 8/+4(95%) vs 적 7/+2(50%) = 97.5%
+    o = clashOutcome({ base: 8, coin: 4, coins: 1, h: 0.95 }, { base: 7, coin: 2, coins: 1, h: 0.5 });
+    ok('1v1 0.975', Math.abs(distTotal(o.W) - 0.975) < 1e-9, distTotal(o.W).toFixed(6));
+
+    // 2코인 vs 1코인: 내가 이기면 적 코인 소진 → 남는 내 코인 1 또는 2, 합 횟수 기록
+    o = clashOutcome({ base: 6, coin: 4, coins: 2, h: 0.95 }, { base: 5, coin: 0, coins: 1, h: 0.5 });
+    var wsum = 0, lsum = 0; o.W.forEach(function (p) { wsum += p; }); o.L.forEach(function (p) { lsum += p; });
+    ok('2v1 sums to 1', Math.abs(wsum + lsum + o.D - 1) < 1e-9);
+
+    ok('attackEV 1 coin', Math.abs(attackEV(1, 10, 5, 0.5, 0, 1) - 12.5) < 1e-9, attackEV(1, 10, 5, 0.5, 0, 1));
+    ok('attackEV 2 coins +0', Math.abs(attackEV(2, 10, 0, 0.5, 0, 1) - 20) < 1e-9);
+    ok('res/level terms', Math.abs(resTerm(0.5) + 0.25) < 1e-12 && Math.abs(resTerm(0.75) + 0.125) < 1e-12 && Math.abs(resTerm(2) - 1) < 1e-12 && Math.abs(resTerm(0) + 0.5) < 1e-12 && Math.abs(lvlTerm(70, 65) - 1 / 6) < 1e-9);
+
+    // 데이터 파싱 점검
+    var bad = [];
+    DATA.forEach(function (x) {
+      var id = getIdentity(x.id);
+      if (id.opts.length < 4) bad.push(x.id + ':opts');
+      id.opts.forEach(function (so) {
+        if (!(so.off >= 1) || !isFinite(so.base) || !isFinite(so.coin) || !(so.coins >= 1)) bad.push(x.id + ':' + so.name);
+      });
+    });
+    ok('data 200 identities numeric', DATA.length === 200 && bad.length === 0, bad.slice(0, 3).join(','));
+    var badCoins = [];
+    DATA.forEach(function (x) {
+      (x.skills || []).concat(x.defenses || []).forEach(function (s) {
+        var b = num(s.base, 0), c = num(s.coin, 0), mp = NaN;
+        (s.stats || []).forEach(function (st) { if (st.label === '최대 위력') mp = num(st.value, NaN); });
+        var exact = (mp - b) / c;
+        if (!(isFinite(exact) && Math.abs(exact - Math.round(exact)) < 1e-9 && Math.abs(Math.round(exact)) >= 1 && Math.abs(Math.round(exact)) <= 6)) badCoins.push(x.id + ':' + s.name + ' exact=' + exact);
+      });
+    });
+    ok('coin count recovered from 최대 위력 (all 835)', badCoins.length === 0, badCoins.slice(0, 3).join(','));
+    var yi = getIdentity('10101');
+    ok('coin count fix (쳐내기 1 · 연격 3)', yi.opts[0].coins === 1 && yi.opts[2].coins === 3, yi.opts[0].coins + '/' + yi.opts[2].coins);
+
+    // 전 인격 평가가 유한하고 확률 합 = 1
+    var me = { sp: 15, clashMod: 0, coinMod: 0, crit: 0, dmg: 0 };
+    var resSin = {}, resType = { slash: 1, penetrate: 1, hit: 1 };
+    SIN_KEYS.forEach(function (k) { resSin[k] = 1; });
+    var en = { base: 5, coin: 3, coins: 2, off: 65, def: 65, sp: 0, clashMod: 0, coinMod: 0, crit: 0, dmg: 0, typeKey: 'hit', sinKey: 'crimson', resType: resType, resSin: resSin };
+    var allOk = true, firstBad = '';
+    for (var i = 0; i < DATA.length && allOk; i++) {
+      var id = getIdentity(DATA[i].id);
+      for (var j = 0; j < id.opts.length; j++) {
+        var r = evaluate(id, id.opts[j], me, en);
+        if (!(r.pW >= -1e-9 && r.pL >= -1e-9 && r.pD >= -1e-9 && Math.abs(r.pW + r.pL + r.pD - 1) < 1e-6 && isFinite(r.evDealt) && isFinite(r.evTaken) && r.evDealt >= 0 && r.evTaken >= 0)) {
+          allOk = false; firstBad = id.raw.id + ':' + id.opts[j].name; break;
+        }
+      }
+    }
+    ok('evaluate all identities finite / sum=1', allOk, firstBad);
+
+    // UI 상호작용 점검 (검색 · 선택 · 입력 · 순위 클릭 · 접기 · 저장)
+    function fire(node, type) { node.dispatchEvent(new Event(type, { bubbles: true })); }
+    el.myFilter.value = '파우스트 호흡'; fire(el.myFilter, 'input');
+    var cnt = el.myId.options.length;
+    ok('filter narrows list', cnt >= 1 && cnt < 200, cnt + '건');
+    el.myFilter.value = ''; fire(el.myFilter, 'input');
+    el.myId.value = '10110'; fire(el.myId, 'change');
+    ok('identity change', state.myId === '10110' && el.myOpts.children.length >= 4 && el.myProfile.textContent.indexOf('떠난이에게') !== -1);
+    el.myOpts.querySelector('[data-opt="2"]').click();
+    ok('skill click', state.myOpt === 2 && el.myOpts.querySelector('[data-opt="2"]').classList.contains('on'));
+    el.spEn.value = '45'; fire(el.spEn, 'input');
+    var idp = getIdentity(state.myId);
+    var exp = evaluate(idp, idp.opts[state.myOpt], state.me, state.en);
+    ok('ui matches engine after enemy SP', el.spEnVal.textContent === '+45' && el.winPct.textContent === pct(exp.pW), el.winPct.textContent + ' vs ' + pct(exp.pW));
+    el.resType.value = '2'; fire(el.resType, 'change');
+    ok('resistance select', state.en.resType[idp.opts[state.myOpt].typeKey] === 2);
+    el.rankRows.querySelector('[data-opt="1"]').click();
+    ok('rank click selects skill', state.myOpt === 1 && el.myOpts.querySelector('[data-opt="1"]').classList.contains('on'));
+    el.collapseBtn.click(); var c1 = appEl.classList.contains('collapsed'); el.collapseBtn.click();
+    ok('collapse toggle', c1 && !appEl.classList.contains('collapsed') && el.collapseBtn.textContent === '접기');
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch (e) {}
+    ok('persist localStorage', saved.myId === '10110' && saved.en && saved.en.sp === 45 && saved.en.resType && saved.en.resType.penetrate === 2);
+
+    var pass = out.filter(function (x) { return x[1]; }).length;
+    var lines = out.map(function (x) { return (x[1] ? 'PASS ' : 'FAIL ') + x[0] + (x[2] ? ' (' + x[2] + ')' : ''); });
+    document.title = 'SELFTEST ' + (pass === out.length ? 'PASS ' : 'FAIL ') + pass + '/' + out.length;
+    var pre = document.getElementById('selftest');
+    if (pre) { pre.hidden = false; pre.textContent = lines.join('\n') + '\n' + document.title; }
+  }
+
+  /* ============================================================
+   *  8. 시작
+   * ============================================================ */
+  function init() {
+    syncInputsFromState();
+    updateSpLabels();
+    fillIdentitySelect();
+    renderIdentity();
+    renderResSelects();
+    compute();
+    showHint(HINT_DEFAULT);
+    persist();
+  }
+  init();
+  if (/[?&]selftest/.test(location.search)) runSelfTest();
+})();
+</script>
+</body>
+</html>

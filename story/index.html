@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko" data-spoiler="hide">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090807">
+  <title>스토리 연대기 · 림버스 컴퍼니 메인 스토리 도감</title>
+  <meta name="description" content="림버스 컴퍼니 메인 스토리 프롤로그부터 10장 「바라보아지는」까지. 장별 줄거리, 주요 인물, 보스, 12수감자, 시즌 연표를 한눈에 보는 스토리 도감.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="스토리 연대기">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="스토리 연대기 · 림버스 컴퍼니 메인 스토리 도감">
+  <meta property="og:description" content="프롤로그부터 10장까지—장별 줄거리·주요 인물·보스·시즌 연표를 한눈에. 스포일러 가리기 기능을 지원합니다.">
+  <meta property="og:url" content="https://doning1.github.io/limbus-star-archive/story/">
+  <meta property="og:image" content="https://doning1.github.io/limbus-star-archive/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="스토리 연대기 — 림버스 컴퍼니 메인 스토리 도감">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="스토리 연대기 · 림버스 컴퍼니 메인 스토리 도감">
+  <meta name="twitter:description" content="프롤로그부터 10장까지, 림버스 컴퍼니 메인 스토리 연대기.">
+  <meta name="twitter:image" content="https://doning1.github.io/limbus-star-archive/assets/og-cover.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e0a'/%3E%3Cpolygon points='32,7 38,26 57,32 38,38 32,57 26,38 7,32 26,26' fill='%23ffd77a'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23120e0a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="story.css">
+  <script>
+    /* 스포일러 상태를 렌더링 전에 복원해 깜빡임을 막는다. */
+    (function () {
+      try {
+        var saved = localStorage.getItem("limbus-story-spoiler-v1");
+        document.documentElement.setAttribute("data-spoiler", saved === "show" ? "show" : "hide");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#timeline">본문으로 건너뛰기</a>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <!-- ===================== HERO ===================== -->
+  <header class="hero" id="top">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-top">
+        <a class="brand" href="../index.html" title="별 인격사전으로 돌아가기">
+          <span class="brand-mark" aria-hidden="true">✦</span>
+          <span class="brand-text">LIMBUS COMPANY <em>·</em> STORY ARCHIVE</span>
+        </a>
+        <nav class="hero-actions" aria-label="사이트 이동">
+          <a class="btn-ghost" href="../index.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 14.6,9.4 21,10 16,14.2 17.6,21 12,17.4 6.4,21 8,14.2 3,10 9.4,9.4"/></svg>
+            별 인격사전
+          </a>
+          <a class="btn-ghost" href="../overlay/index.html" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 10l2 2 3-3.5"/></svg>
+            전투 보조
+          </a>
+        </nav>
+      </div>
+
+      <div class="hero-main">
+        <div class="hero-title-wrap">
+          <p class="hero-kicker">림버스 컴퍼니 메인 스토리 도감</p>
+          <h1 class="hero-title">
+            <span class="title-cinzel" aria-hidden="true">CANTO I — X</span>
+            스토리 연대기
+          </h1>
+          <p class="hero-sub">
+            어두운 숲에서 시지프 백화점까지. <strong>프롤로그부터 10장까지</strong>의 줄거리와 주요 인물, 보스, 그리고 12수감자의 이야기를 한눈에.<br>
+            스토리 도감은 <strong>최신 버전(2026.12.31 · 시즌 8 PUNCTUM)</strong> 기준입니다.
+          </p>
+        </div>
+
+        <div class="hero-stats" aria-label="스토리 통계">
+          <a class="stat stat-link" href="#timeline">
+            <span class="stat-label">메인 스토리</span>
+            <span class="stat-line"><span class="stat-value">10</span><span class="stat-unit">장 + 프롤로그</span></span>
+          </a>
+          <a class="stat stat-link" href="#bosses">
+            <span class="stat-label">수록 보스</span>
+            <span class="stat-line"><span class="stat-value" id="statBosses">0</span><span class="stat-unit">개</span></span>
+          </a>
+          <a class="stat stat-link" href="#cast">
+            <span class="stat-label">12수감자</span>
+            <span class="stat-line"><span class="stat-value">12</span><span class="stat-unit">명 + 단테</span></span>
+          </a>
+          <div class="stat stat-latest">
+            <span class="stat-label">최신 업데이트</span>
+            <span class="stat-line"><span class="stat-value stat-date" id="statUpdated">2026.12.31</span></span>
+            <span class="stat-sub" id="statLatest">10장 · 시즌 8 PUNCTUM</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================== SPOILER BAND ===================== -->
+  <section class="spoiler-band" id="spoilerBand" aria-label="스포일러 표시 설정">
+    <div class="spoiler-band-inner">
+      <div class="spoiler-msg">
+        <span class="spoiler-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 4.6-3.2 8.6-8 10-4.8-1.4-8-5.4-8-10V6z"/><path d="M12 8v4M12 15.5v.5"/></svg>
+        </span>
+        <div>
+          <strong class="spoiler-title">스포일러 주의</strong>
+          <p class="spoiler-desc" id="spoilerDesc">이 페이지에는 프롤로그부터 10장까지의 <strong>강력한 스포일러</strong>가 포함되어 있습니다. 줄거리·인물·보스·결말은 기본적으로 가려져 있습니다.</p>
+        </div>
+      </div>
+      <button type="button" class="spoiler-switch" id="spoilerToggle" role="switch" aria-checked="false">
+        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="switch-label" id="spoilerToggleLabel">스포일러 표시</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="story-main">
+    <!-- ===================== LATEST ===================== -->
+    <section class="section" id="latest" aria-labelledby="latestTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">LATEST · 2026.12.31</p>
+          <h2 class="section-title" id="latestTitle">지금의 림버스 컴퍼니</h2>
+        </div>
+        <p class="section-lead">시즌 8 <strong>PUNCTUM</strong>이 진행 중이며, 메인 스토리는 <strong>10장 「바라보아지는」</strong>까지 공개되었습니다.</p>
+      </div>
+      <div class="latest-grid" id="latestGrid"></div>
+      <div class="intervallo-box">
+        <div class="intervallo-head">
+          <h3>인터벌로 <span>Intervallo</span></h3>
+          <p>본편 사이사이에 이어지는 곁가지 이야기. 10.5장이 다음 순서입니다.</p>
+        </div>
+        <ul class="intervallo-list" id="intervalloList"></ul>
+      </div>
+    </section>
+
+    <!-- ===================== TIMELINE ===================== -->
+    <section class="section" id="timeline" aria-labelledby="timelineTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">TIMELINE · PROLOGUE → CANTO X</p>
+          <h2 class="section-title" id="timelineTitle">메인 스토리 연대기</h2>
+        </div>
+        <p class="section-lead">장을 누르면 스포일러를 확인할 수 있습니다. 검색과 수감자 필터로 원하는 이야기를 찾아보세요.</p>
+      </div>
+
+      <div class="controls" role="search">
+        <label class="search-box" for="storySearch">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="storySearch" type="search" placeholder="장 제목, 지역, 인물, 보스, 키워드 검색 (예: 라만차랜드, 뫼르소, 시지프)" autocomplete="off" spellcheck="false" aria-label="스토리 검색">
+          <button type="button" id="storySearchClear" class="search-clear" aria-label="검색어 지우기" hidden>×</button>
+          <kbd class="search-kbd" title="단축키: /">/</kbd>
+        </label>
+        <div class="sinner-filter-wrap">
+          <span class="filter-label" id="sinnerFilterLabel">중심 수감자</span>
+          <div class="sinner-filter" id="sinnerFilter" role="group" aria-labelledby="sinnerFilterLabel"></div>
+        </div>
+        <div class="result-line">
+          <span><strong id="chapterCount">11</strong>개 이야기</span>
+          <button type="button" id="storyReset" class="reset-btn" hidden>필터 초기화</button>
+        </div>
+      </div>
+
+      <div class="timeline" id="chapterList" aria-live="polite"></div>
+      <div class="empty" id="storyEmpty" hidden>
+        <div class="empty-star" aria-hidden="true">✦</div>
+        <h3>조건에 맞는 이야기가 없습니다</h3>
+        <p>검색어나 수감자 필터를 바꿔 다시 찾아보세요.</p>
+        <button type="button" class="btn-gold" id="storyEmptyReset">필터 초기화</button>
+      </div>
+    </section>
+
+    <!-- ===================== CAST ===================== -->
+    <section class="section" id="cast" aria-labelledby="castTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">CAST · 12 SINNERS &amp; LCB</p>
+          <h2 class="section-title" id="castTitle">12수감자와 림버스 컴퍼니</h2>
+        </div>
+        <p class="section-lead">각 수감자는 한 편의 문학 작품에서 이름과 이야기를 빌려왔습니다. 카드를 누르면 해당 중심 장으로 이동합니다.</p>
+      </div>
+      <div class="sinner-grid" id="sinnerGrid"></div>
+      <div class="staff-row">
+        <h3 class="staff-title">관리자와 길잡이</h3>
+        <div class="staff-grid" id="staffGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== BOSSES ===================== -->
+    <section class="section" id="bosses" aria-labelledby="bossTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">BOSS INDEX · ALL CANTOS</p>
+          <h2 class="section-title" id="bossTitle">보스 도감</h2>
+        </div>
+        <p class="section-lead">각 장에서 마주하는 주요 보스와 최종 보스를 모았습니다. 보스 이름과 존재 자체가 스포일러가 될 수 있습니다.</p>
+      </div>
+
+      <div class="controls boss-controls">
+        <label class="search-box" for="bossSearch">
+          <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+          <input id="bossSearch" type="search" placeholder="보스 이름·장·스테이지 검색 (예: 뤼엔, 9-50, 최종)" autocomplete="off" spellcheck="false" aria-label="보스 검색">
+          <button type="button" id="bossSearchClear" class="search-clear" aria-label="검색어 지우기" hidden>×</button>
+        </label>
+        <label class="select-wrap">
+          <span class="sr-only">장 선택</span>
+          <select id="bossChapter"></select>
+        </label>
+        <label class="check-wrap">
+          <input type="checkbox" id="bossFinalOnly">
+          <span>최종 보스만</span>
+        </label>
+        <div class="result-line">
+          <span><strong id="bossCount">0</strong>개 보스</span>
+          <button type="button" id="bossReset" class="reset-btn" hidden>초기화</button>
+        </div>
+      </div>
+
+      <div class="spoiler-zone boss-zone" data-spoiler-zone="bosses">
+        <div class="spoiler-content" id="bossGrid"></div>
+        <div class="spoiler-mask">
+          <div class="mask-card">
+            <span class="mask-icon" aria-hidden="true">🔒</span>
+            <strong>보스 도감은 스포일러를 포함합니다</strong>
+            <p>장별 최종 보스와 정체가 그대로 노출됩니다.</p>
+            <button type="button" class="btn-gold spoiler-reveal" data-reveal="bosses">보스 목록 보기</button>
+          </div>
+        </div>
+      </div>
+      <div class="empty" id="bossEmpty" hidden>
+        <div class="empty-star" aria-hidden="true">✦</div>
+        <h3>조건에 맞는 보스가 없습니다</h3>
+        <p>검색어나 필터를 바꿔 다시 찾아보세요.</p>
+        <button type="button" class="btn-gold" id="bossEmptyReset">필터 초기화</button>
+      </div>
+    </section>
+
+    <!-- ===================== SEASONS ===================== -->
+    <section class="section" id="seasons" aria-labelledby="seasonsTitle">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">SEASONS · 2023 → NOW</p>
+          <h2 class="section-title" id="seasonsTitle">시즌 연표</h2>
+        </div>
+        <p class="section-lead">시즌 1부터 현재 시즌 8까지. 각 시즌의 대표 수감자와 메인 스토리를 정리했습니다.</p>
+      </div>
+      <div class="season-table-wrap">
+        <table class="season-table">
+          <thead>
+            <tr>
+              <th scope="col">시즌</th>
+              <th scope="col">부제</th>
+              <th scope="col">기간</th>
+              <th scope="col">메인 스토리</th>
+              <th scope="col">중심 수감자</th>
+            </tr>
+          </thead>
+          <tbody id="seasonBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <div>
+          <strong>스토리 연대기</strong>
+          <span>LIMBUS COMPANY · STORY ARCHIVE</span>
+        </div>
+      </div>
+      <p class="footer-note">
+        본 페이지는 팬이 제작한 <strong>비공식 스토리 도감</strong>입니다. <em>림버스 컴퍼니</em>와 등장인물·스토리의 모든 권리는 <strong>Project Moon</strong>에 있습니다.
+        줄거리와 보스 정보는 게임 내 한국어 스토리 및 공개된 위키·공략 자료를 바탕으로 팬이 요약·정리한 것으로, 일부 명칭은 비공식 표기이거나 실제 게임 표기와 다를 수 있습니다.<br>
+        스포일러 설정은 이 브라우저의 <code>localStorage</code>에만 저장되며, 인터넷 연결 없이도 모든 기능이 동작합니다. · 기준일 <strong>2026.12.31</strong> (시즌 8 PUNCTUM)
+      </p>
+      <p class="footer-links">
+        <a href="../index.html">별 인격사전</a><span>·</span>
+        <a href="../overlay/index.html" target="_blank" rel="noopener">전투 보조 오버레이</a><span>·</span>
+        <a href="#top">맨 위로</a>
+      </p>
+    </div>
+  </footer>
+
+  <button id="toTop" class="to-top" type="button" aria-label="맨 위로" title="맨 위로" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+  </button>
+
+  <script src="data.js"></script>
+  <script src="story.js"></script>
+</body>
+</html>
